@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="85" height="66" viewBox="0 0 85 66">
+  <!-- カードをよんだら アイコン（自作）: パズルのピース、白＋ #D6BD05 の様式 -->
+  <g transform="translate(0,3)">
+    <path transform="translate(2.5,2.5)" fill="#D6BD05" d="M22 20 H35 C35 12 40 9.5 42 9.5 C44 9.5 49 12 49 20 H62 V31 C54.5 33 54.5 43 62 45 V52 H22 Z"/>
+    <path fill="#FFF" stroke="#D6BD05" stroke-width="3" stroke-linejoin="round" d="M22 20 H35 C35 12 40 9.5 42 9.5 C44 9.5 49 12 49 20 H62 V31 C54.5 33 54.5 43 62 45 V52 H22 Z"/>
+  </g>
+</svg>
