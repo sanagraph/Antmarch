@@ -972,7 +972,10 @@ function paintBodyCanvas(cv) {
   const ctx = cv.getContext('2d');
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  if (im.complete && im.naturalWidth) ctx.drawImage(im, 0, 0, w, h);
+  if (im.complete && im.naturalWidth) {
+    const b = 1 / ratio;   // 絵を 1 デバイスpx はみ出させて描く: 輪郭が内側に痩せて つなぎ目が透けるのを防ぐ
+    ctx.drawImage(im, -b, -b, w + 2 * b, h + 2 * b);
+  }
 }
 function makeBodyCanvas(owner, bodyUrl, shineUrl, wPx, hPx) {
   const cv = document.createElement('canvas');
@@ -1032,6 +1035,7 @@ function makeBlock(type, value, editable, loc, opts) {
     i.style.height = (66 * 1.5 * blockScale * sm) + 'px';
     if (isRep) {   // キャレット: アイコンは ScratchJr と同じく C の右上に置く
       i.style.left = (98 * 1.5 * blockScale * sm) + 'px';
+      i.style.top = (14 * 1.5 * blockScale * sm) + 'px';   // 本家は枠の上端から 14 単位下げて描く
       i.style.width = (76 * 1.5 * blockScale * sm) + 'px';
     }
     el.appendChild(i);
@@ -1229,7 +1233,7 @@ function decorateCap(el, si, j) {
   const img = document.createElement('img');
   img.style.pointerEvents = 'auto';
   img.src = A + 'Repeat.svg'; img.alt = 'くりかえす';
-  img.style.left = (5 * U) + 'px'; img.style.top = '0px';
+  img.style.left = (5 * U) + 'px'; img.style.top = (14 * U) + 'px';   // 本家は枠の上端から 14 単位下げて描く
   img.style.width = (76 * U) + 'px'; img.style.height = (66 * U) + 'px';
   el.appendChild(img);
   const tag = document.createElement('input');
@@ -1459,7 +1463,7 @@ function decorateGhostCap(el, num) {   // ドラッグ中のゴースト用: 矢
   const U = 1.5 * SCALE * zoom;
   const img = document.createElement('img');
   img.src = A + 'Repeat.svg'; img.alt = '';
-  img.style.left = (5 * U) + 'px'; img.style.top = '0px';
+  img.style.left = (5 * U) + 'px'; img.style.top = (14 * U) + 'px';   // ステージ表示（decorateCap）と同位置
   img.style.width = (76 * U) + 'px'; img.style.height = (66 * U) + 'px';
   el.appendChild(img);
   const tag = document.createElement('div');
