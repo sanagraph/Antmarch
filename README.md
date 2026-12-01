@@ -46,7 +46,7 @@ Chrome か Edge で、このページを開くだけです。
 | `sw.js` / `manifest.webmanifest` | オフラインでも開けるようにする仕組み |
 | `start_mac.command` / `start_windows.bat` | ネットが使えないときの起動用 |
 
-プロトコルの詳細は開発側の `HANDOVER.md` にあります（このリポジトリには含まれません）。
+プロトコルの詳細と引き継ぎ資料は [docs/HANDOVER.md](docs/HANDOVER.md) と [docs/HANDOVER_app.md](docs/HANDOVER_app.md) にあります。
 
 ## ブロックの絵について
 
