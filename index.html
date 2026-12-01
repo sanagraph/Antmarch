@@ -12,7 +12,7 @@
 <title>アリロ であそぼう</title>
 <style>
   :root{ --catcolor:#2e8fd0; --scale:1; --blkw:calc(114px * var(--scale)); --blkh:calc(99px * var(--scale));
-         --tab:calc(17px * var(--scale) + 1px); --jr-yellow:#ffe23e; }
+         --tab:calc(16.5px * var(--scale)); --jr-yellow:#ffe23e; }
   *{box-sizing:border-box}
   body{user-select:none;-webkit-user-select:none}   /* ドラッグで文字の選択範囲が出ないように */
   input,textarea{user-select:text;-webkit-user-select:text}   /* 入力欄（なまえ・せってい）だけは今まで通り */
@@ -1267,7 +1267,7 @@ function drawScripts(nowS = -1, nowI = -1) {
     row.dataset.script = si;
     row.style.left = ((sc.x || 0) * zoom + panX) + 'px';
     row.style.top = ((sc.y || 0) * zoom + panY) + 'px';
-    row.style.setProperty('--tab', (17 * SCALE * zoom + 1) + 'px');   // ブロックの重なりも zoom 倍に（拡大率で隙間が見えないよう +1px 詰める）
+    row.style.setProperty('--tab', (16.5 * SCALE * zoom) + 'px');   // ブロックの重なり: 本家のノッチ 11単位×1.5 = 16.5。間隔がちょうど 65 単位になり、凸凹の輪郭が一致する
     if (sc.hat) {
       const h = makeBlock(sc.hat, undefined, false, { s:si, i:-1, hatNum: sc.hatNum });
       h.addEventListener('pointerdown', (e) => startDrag(e, sc.hat, { s:si, i:-1 }));
@@ -1677,7 +1677,7 @@ function buildGhost(d) {
   if (movingScript || (tail && tail.length > 1)) {
     ghost = document.createElement('div');
     ghost.className = 'blkchain';
-    ghost.style.setProperty('--tab', (17 * SCALE * zoom + 1) + 'px');
+    ghost.style.setProperty('--tab', (16.5 * SCALE * zoom) + 'px');
     if (movingScript) {
       const sc = scripts[from.s];
       if (sc.hat) ghost.appendChild(makeBlock(sc.hat, undefined, false, { s:from.s, i:-1, hatNum: sc.hatNum }));
@@ -2002,7 +2002,7 @@ function attachPoint(x, y, type, grabX) {
       if (midx < ci) mx2 = kids2[midx].getBoundingClientRect().left;
       else {   // キャップの直前＝中身の最後尾。キャップの左端に出すと矢印の所に影が出るので、実際の入り場所にする
         const pe = kids2[ci - 1].getBoundingClientRect();
-        mx2 = pe.right - (17 * ES() + 1);
+        mx2 = pe.right - (16.5 * ES());
         if (ci - 1 === ai) mx2 += 1;   // 空の C では先頭ブロックの +1px 寄せに合わせる
       }
       return { si: si2, idx: midx, mx: mx2,
@@ -2014,7 +2014,7 @@ function attachPoint(x, y, type, grabX) {
   const row = $('stage').querySelector('.srow[data-script="' + si + '"]');
   if (!row) return null;
   const rr = row.getBoundingClientRect();
-  const tab = 17 * ES() + 1;
+  const tab = 16.5 * ES();
   const kids = [...row.querySelectorAll('.blk')].filter((k) => !k.classList.contains('hat'));
   const idx = insertIndexFor(si, gx);
   let mx, seamX;   // seamX は「くっつく」判定に使う継ぎ目、mx は影を出す位置（繰り返しの左端だけ外側へずらす）
@@ -2103,7 +2103,7 @@ function applyGap(ap) {
   if (ap.idx === 0 && !row.querySelector('.blk.hat')) return;   // 帽子なし列の左端は 既存ブロックを動かさない方式なので寄せない
   const kids = [...row.querySelectorAll('.blk')].filter((k) => !k.classList.contains('hat'));
   if (ap.idx >= kids.length) return;   // 末尾なら右に何もない
-  const shift = drag.ghost.getBoundingClientRect().width - (17 * ES() + 1);
+  const shift = drag.ghost.getBoundingClientRect().width - (16.5 * ES());
   if (shift <= 0) return;
   const blocks = scripts[ap.si].blocks;
   const U = 1.5 * ES();
@@ -2125,7 +2125,7 @@ function applyGap(ap) {
     const gf = drag.ghost.querySelector('.cframe');
     const mw = drag.type === 'repeat' ? (gf ? gf.getBoundingClientRect().width : 176 * U)
                                       : (TYPES[drag.type].w || 76) * U;
-    const adv = mw - (17 * ES() + 1);   // 影1個分の進み幅（本体幅 − タブの重なり）
+    const adv = mw - (16.5 * ES());   // 影1個分の進み幅（本体幅 − タブの重なり）
     shiftIn = adv;
     delta = wasEmpty ? 0 : adv;   // 空の C は最小幅に収まるので、枠もキャップも動かない（本家と同じ）
   }
@@ -2228,8 +2228,8 @@ function heldInsertPoint(B, x, y) {
     const last = gels[hatOff + nBlk - 1].getBoundingClientRect();
     if (gx < first.left - 40 * ES() || gx > last.right + 10) continue;
     if (k > 0 && (aBlocks[k - 1].type === 'end' || aBlocks[k - 1].type === 'forever')) continue;   // 終端の右には入れない
-    const seamX = k < nBlk ? gels[k + hatOff].getBoundingClientRect().left - (k > 0 ? 17 * ES() + 1 : 0)
-                           : last.right - 17 * ES() - 1;
+    const seamX = k < nBlk ? gels[k + hatOff].getBoundingClientRect().left - (k > 0 ? 16.5 * ES() : 0)
+                           : last.right - 16.5 * ES();
     return { A, k, mx: seamX, top: gels[hatOff].getBoundingClientRect().top };
   }
   return null;
