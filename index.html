@@ -1734,6 +1734,12 @@ function startDrag(e, type, from) {
   // （落とす直前にも revalidate で計算し直す）
   let exitSeam = null, exitCi = -1;
   if (from && tail) [exitSeam, exitCi] = computeExit(scripts[from.s].blocks, from.i, tail.length);
+  // C の中身を掴んだときは、その C の右端の手前までだけを持つ。右端とその右側のブロックは列に残す
+  // （2026-12-01 本人報告: 中身をドラッグすると C の右側のブロックまで一緒に付いてきてしまった）
+  if (from && tail && exitCi > from.i && scripts[from.s].blocks[from.i].type !== 'repeatend') {
+    tail = tail.slice(0, exitCi - from.i);
+    exitSeam = null; exitCi = -1;
+  }
   // もう一方の指が同じ列を持っているときは、持つ範囲を切り分ける（2本指で列を分ける）
   if (from && from.i >= 0 && tail) {
     for (const d2 of drags.values()) {
