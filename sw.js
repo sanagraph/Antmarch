@@ -1,12 +1,12 @@
 // Offline app shell. Bump CACHE_NAME when changing the asset list or cache behavior.
 // いまは開発中なので「ネット優先」（オンライン時は常に最新、オフライン時はキャッシュ）。
 // 安定したら、install 済みファイルは「キャッシュ優先」に切り替える予定（2026-11-28 本人指示）。
-const CACHE_NAME = 'alilo-offline-v32';
+const CACHE_NAME = 'alilo-offline-v33';
 const APP_BASE = new URL('./', self.location.href);
 const FILES = [
   './',
   'index.html',
-  'alilo.js?v=20261130-1400',
+  'alilo.js?v=20261204-0830',
   'manifest.webmanifest',
   'assets/body_start.svg',
   'assets/icon_button.svg',

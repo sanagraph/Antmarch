@@ -231,6 +231,9 @@ export class WebBluetoothTransport {
     return this.openDevice(device, onNotify, onDisconnect);
   }
   // 選択画面を介さず、すでに許可済みのデバイスへ直接つなぐ（重複選択をそもそも起こさないため）
+  // 接続の各待ちには制限時間を付ける（ミライズジュニアの「完了通知が来ずに固まる」事故の流用）。
+  // GATT の応答が来ないまま待つと、画面は「接続中」のまま二度と戻らないため。
+  // 制限時間は localStorage 'alilo-connect-timeout'（ミリ秒）で変更可、既定 20000。
   async openDevice(device, onNotify, onDisconnect) {
     this._unbind();   // まえの接続のリスナーが残っていたら外してから登録し直す
     this.device = device;
@@ -240,17 +243,36 @@ export class WebBluetoothTransport {
       onDisconnect();
     };
     this.device.addEventListener('gattserverdisconnected', this._discFn);
-    const server = await this.device.gatt.connect();
-    const svc = await server.getPrimaryService(SERVICE);
-    this.chWrite = await svc.getCharacteristic(CH_WRITE);
-    const notify = await svc.getCharacteristic(CH_NOTIFY);
-    await notify.startNotifications();
-    this._notifyChar = notify;
-    this._notifyFn = (e) => {
-      onNotify(new Uint8Array(e.target.value.buffer));
-    };
-    notify.addEventListener('characteristicvaluechanged', this._notifyFn);
-    return this.device.name || 'アリロ';
+    const timeoutMs = Number(localStorage.getItem('alilo-connect-timeout')) || 20000;
+    let dead = false, timer = null;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('せつぞくが ' + Math.round(timeoutMs / 1000) + ' びょう たっても おわりませんでした')), timeoutMs);
+    });
+    const chain = (async () => {
+      const server = await this.device.gatt.connect();
+      const svc = await server.getPrimaryService(SERVICE);
+      const write = await svc.getCharacteristic(CH_WRITE);
+      const notify = await svc.getCharacteristic(CH_NOTIFY);
+      await notify.startNotifications();
+      if (dead) throw new Error('せつぞくを やめました');
+      this.chWrite = write;
+      this._notifyChar = notify;
+      this._notifyFn = (e) => {
+        onNotify(new Uint8Array(e.target.value.buffer));
+      };
+      notify.addEventListener('characteristicvaluechanged', this._notifyFn);
+      return this.device.name || 'アリロ';
+    })();
+    try {
+      return await Promise.race([chain, timeout]);
+    } catch (e) {
+      dead = true;
+      this.chWrite = null;
+      try { if (this.device.gatt && this.device.gatt.connected) this.device.gatt.disconnect(); } catch (e2) { /* 切断の失敗は無視 */ }
+      throw e;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
   async write(part) {
     if (!this.chWrite) throw new Error('アリロにつながっていません');
