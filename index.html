@@ -498,6 +498,7 @@
         <button id="modeProg" type="button">プログラム（むきを いっていに する）</button>
         <button id="modeRem" type="button">リモコン（むきを いっていに しない）</button>
       </div></div>
+    <div class="fld"><label>アプリの じょうたい（バグの ほうこく用）</label><button id="stateCopy" type="button">コピーする</button></div>
     <p class="note">Block artwork is from ScratchJr (MIT, BSD-3-Clause). This app is not affiliated with ScratchJr / Scratch Foundation.</p>
     <p class="note">バージョン 2026-11-29 23:08</p>
     <p class="note" id="vpInfo"></p>
@@ -2640,6 +2641,66 @@ $('settings').onclick = () => {
 };
 $('dlgClose').onclick = () => { saveSettingsInputs(); setSettingsView(false); };
 $('settingsBack').onclick = () => { saveSettingsInputs(); setSettingsView(false); };
+// ---------- じょうたいコピー（ミライズジュニアのデバッグコピーの流用：版・接続・スクリプト・ログを1つのテキストに） ----------
+const typeName = (t) => (TYPES[t] && TYPES[t].name) || t;
+function chainText(sc) {
+  const parts = [];
+  if (sc.hat) parts.push('[' + typeName(sc.hat) + (sc.hatNum != null ? ' ' + sc.hatNum : '') + ']');
+  for (const b of sc.blocks) {
+    if (b.type === 'repeat') parts.push(typeName('repeat') + '(' + b.num + '){');
+    else if (b.type === 'repeatend') parts.push('}');
+    else parts.push(typeName(b.type) + '(' + b.num + ')');
+  }
+  return parts.join(' ');
+}
+async function buildStateText() {
+  const out = [];
+  out.push('アントマーチ じょうたい');
+  out.push('ひづけ: ' + new Date().toLocaleString('ja-JP'));
+  let ck = '—';
+  try { const ks = (await caches.keys()).filter((k) => k.startsWith('alilo-offline-')); if (ks.length) ck = ks[ks.length - 1]; } catch (e) { /* キャッシュなし */ }
+  out.push('キャッシュ: ' + ck);
+  out.push('がめん: よこ ' + innerWidth + ' × たて ' + innerHeight + ' / dpr ' + devicePixelRatio + ' / ズーム ' + zoom);
+  out.push('モード: ' + (appMode === 'remote' ? 'リモコン' : 'プログラム') + ' / デバッグ ' + ($('debugMode').getAttribute('aria-checked') === 'true' ? 'ON' : 'OFF'));
+  out.push('');
+  out.push('ロボット:');
+  for (const n of BOTNS) {
+    const R = botR(n);
+    if (!isAdded(n) && !R.connected) continue;
+    const dc = R.deviceId ? getDriveCalib(R.deviceId) : { f: 100, b: 100 };
+    out.push(n + ': ' + botName(n) + ' / ' + (R.connected ? 'せつぞく中' : 'みせつぞく') + ' / ID ' + (R.deviceId || '—')
+      + ' / おと ' + volOf(n) + ' / すすむりょう ' + distOf(n)
+      + ' / かいてん ' + (R.deviceId ? getCalibRate(R.deviceId) : 100) + '% / まえ ' + dc.f + '% / うしろ ' + dc.b + '%');
+  }
+  out.push('');
+  out.push('スクリプト:');
+  for (const n of BOTNS) {
+    const ss = scripts.filter((s) => (s.bot || 1) === n);
+    if (!ss.length) continue;
+    out.push('ロボット' + n + ':');
+    for (const sc of ss) out.push('- ' + chainText(sc));
+  }
+  out.push('');
+  out.push('ログ（さいきん）:');
+  for (const sp of [...logEl().querySelectorAll('span')].slice(-40)) out.push(sp.textContent.replace(/\n$/, ''));
+  return out.join('\n');
+}
+$('stateCopy').onclick = async () => {
+  const btn = $('stateCopy');
+  const text = await buildStateText();
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { /* フォールバックへ */ }
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) { /* コピー不可 */ }
+    ta.remove();
+  }
+  btn.textContent = ok ? 'コピーしました' : 'コピーできませんでした';
+  L('じょうたいを ' + (ok ? 'コピーしました' : 'コピーできませんでした'), 's');
+  setTimeout(() => { btn.textContent = 'コピーする'; }, 1600);
+};
 // ---------- モード切替（プログラム=むきを一定にする / リモコン=一定にしない） ----------
 let appMode = localStorage.getItem('alilo-mode') === 'remote' ? 'remote' : 'program';
 function drawModeBtns() {
