@@ -2701,6 +2701,19 @@ $('stateCopy').onclick = async () => {
   L('じょうたいを ' + (ok ? 'コピーしました' : 'コピーできませんでした'), 's');
   setTimeout(() => { btn.textContent = 'コピーする'; }, 1600);
 };
+// ---------- もどるガード（ミライズジュニアの履歴番兵方式の流用：実タッチで番兵を積み、スワイプで画面を離れないようにする） ----------
+let guardDepth = 0, guardLastPush = 0;
+function pushGuard() {
+  if (guardDepth >= 3) return;
+  try { history.pushState({ antmarchGuard: 1 }, '', location.href); guardDepth++; guardLastPush = Date.now(); } catch (e) { /* 履歴が使えない環境では何もしない */ }
+}
+pushGuard();
+window.addEventListener('pointerdown', () => { if (Date.now() - guardLastPush > 400) pushGuard(); }, true);
+window.addEventListener('popstate', () => {
+  const blocked = guardDepth > 0;
+  if (blocked) guardDepth--;
+  if (blocked) L('「もどる」が ありましたが、画面に とどまりました', 's');
+});
 // ---------- モード切替（プログラム=むきを一定にする / リモコン=一定にしない） ----------
 let appMode = localStorage.getItem('alilo-mode') === 'remote' ? 'remote' : 'program';
 function drawModeBtns() {
